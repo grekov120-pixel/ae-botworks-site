@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AE Botworks — мастерская Telegram-ботов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A1412;
+    --bg-alt: #0E1917;
+    --surface: #12211D;
+    --surface-hi: #16281F;
+    --line: #1E3A33;
+    --line-soft: #16281F;
+    --teal: #1FB07E;
+    --teal-deep: #0F6E56;
+    --teal-soft: rgba(31,176,126,0.12);
+    --amber: #E8A54B;
+    --text-primary: #EAF3EF;
+    --text-secondary: #8FA79D;
+    --text-tertiary: #4F6960;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  body::before{
+    content:"";
+    position: fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  a{ color: inherit; text-decoration: none; }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 16px; height: 1px;
+    background: var(--teal);
+  }
+
+  h1,h2,h3{ font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(10,20,18,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content: space-between;
+    padding: 18px 32px; max-width: 1180px; margin:0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-badge{
+    width:34px; height:34px; border-radius:9px;
+    background: var(--teal-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:600; font-size:14px;
+    color:#E1F5EE;
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-badge::after{
+    content:"";
+    position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%;
+    background: var(--teal);
+  }
+  .brand-name{ font-family: var(--font-display); font-weight:600; font-size:16px; letter-spacing:-0.01em; }
+  .brand-tag{ font-family: var(--font-mono); font-size:10px; color: var(--text-tertiary); letter-spacing:0.08em; }
+
+  .nav-links{ display:flex; gap:32px; align-items:center; }
+  .nav-links a{
+    font-size: 14px; color: var(--text-secondary);
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover{ color: var(--text-primary); }
+
+  .btn{
+    font-family: var(--font-body); font-weight:600; font-size:14px;
+    padding: 11px 20px; border-radius: 8px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    border: 1px solid transparent;
+  }
+  .btn-primary{
+    background: var(--teal);
+    color: #06140F;
+  }
+  .btn-primary:hover{ transform: translateY(-1px); box-shadow: 0 8px 24px -8px var(--teal-soft), 0 0 0 1px var(--teal); }
+  .btn-ghost{
+    border-color: var(--line);
+    color: var(--text-primary);
+  }
+  .btn-ghost:hover{ border-color: var(--teal); color: var(--teal); }
+  .btn-sm{ padding: 9px 16px; font-size: 13px; }
+
+  @media (max-width: 860px){
+    .nav-links{ display:none; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 96px 0 88px;
+    display:grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size: 52px;
+    line-height: 1.08;
+    margin: 20px 0 22px;
+  }
+  .hero h1 em{
+    font-style: normal;
+    color: var(--teal);
+  }
+  .hero p{
+    font-size: 17px;
+    color: var(--text-secondary);
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+  .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; }
+
+  .founders-line{
+    margin-top: 40px;
+    display:flex; align-items:center; gap:14px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-tertiary);
+  }
+  .founders-dots{ display:flex; }
+  .founders-dots span{
+    width:26px; height:26px; border-radius:50%;
+    background: var(--surface-hi);
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono); font-size: 10px; color: var(--teal);
+    margin-left: -8px;
+  }
+  .founders-dots span:first-child{ margin-left:0; }
+
+  /* ---------- CHAT MOCK ---------- */
+  .phone{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,0.6);
+  }
+  .phone-head{
+    display:flex; align-items:center; gap:12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-alt);
+  }
+  .phone-avatar{
+    width:38px; height:38px; border-radius:10px;
+    background: var(--teal-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:600; font-size:14px; color:#E1F5EE;
+    flex-shrink:0;
+  }
+  .phone-title{ font-weight:600; font-size:14px; }
+  .phone-status{ font-family: var(--font-mono); font-size:11px; color: var(--teal); }
+  .phone-status::before{ content:"● "; }
+
+  .phone-body{
+    padding: 20px 18px 24px;
+    min-height: 420px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  .msg-row{ display:flex; gap:10px; align-items:flex-end; opacity:0; transform: translateY(10px); animation: msgIn 0.5s ease forwards; }
+  .msg-row .mini-avatar{
+    width:24px; height:24px; border-radius:7px; background: var(--teal-deep);
+    flex-shrink:0;
+  }
+  .bubble{
+    background: var(--surface-hi);
+    border: 1px solid var(--line);
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    max-width: 300px;
+  }
+  .bubble b{ color: var(--teal); }
+
+  .qr-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-left: 34px;
+    opacity:0; transform: translateY(10px); animation: msgIn 0.5s ease forwards;
+    animation-delay: 0.9s;
+  }
+  .qr-btn{
+    border: 1px solid var(--line);
+    background: var(--bg-alt);
+    border-radius: 9px;
+    padding: 10px 10px;
+    font-size: 12px;
+    color: var(--teal);
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+
+  .typing-row{
+    display:flex; gap:10px; align-items:center;
+    margin-top: 4px;
+    opacity:0; animation: fadeIn 0.4s ease forwards; animation-delay: 1.5s;
+  }
+  .typing-row .mini-avatar{ width:24px; height:24px; border-radius:7px; background: var(--teal-deep); flex-shrink:0; }
+  .typing-dots{ display:flex; gap:4px; padding: 10px 12px; background: var(--surface-hi); border:1px solid var(--line); border-radius: 4px 14px 14px 14px; }
+  .typing-dots span{
+    width:5px; height:5px; border-radius:50%; background: var(--text-tertiary);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2){ animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3){ animation-delay: 0.3s; }
+
+  @keyframes msgIn{ to{ opacity:1; transform: translateY(0); } }
+  @keyframes fadeIn{ to{ opacity:1; } }
+  @keyframes blink{ 0%,80%,100%{ opacity:0.25; } 40%{ opacity:1; } }
+
+  .msg-row:nth-child(1){ animation-delay: 0.1s; }
+
+  @media (prefers-reduced-motion: reduce){
+    .msg-row, .qr-grid, .typing-row{ animation: none !important; opacity:1 !important; transform:none !important; }
+    .typing-dots span{ animation: none !important; opacity: 0.6 !important; }
+  }
+
+  @media (max-width: 860px){
+    .hero{ grid-template-columns: 1fr; padding-top: 56px; }
+    .hero h1{ font-size: 38px; }
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding: 96px 0; border-top: 1px solid var(--line); }
+  .section-head{ max-width: 560px; margin-bottom: 52px; }
+  .section-head h2{ font-size: 34px; margin-top: 16px; }
+  .section-head p{ color: var(--text-secondary); font-size: 15.5px; margin-top: 14px; }
+
+  /* ---------- SERVICES ---------- */
+  .services-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .service-card{
+    background: var(--bg);
+    padding: 30px 26px;
+    transition: background 0.2s ease;
+  }
+  .service-card:hover{ background: var(--surface); }
+  .service-icon{
+    width: 36px; height:36px; border-radius: 9px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono); font-size: 14px; font-weight:600;
+    margin-bottom: 18px;
+  }
+  .service-card h3{ font-size: 16.5px; margin-bottom: 10px; font-weight:600; }
+  .service-card p{ font-size: 13.5px; color: var(--text-secondary); }
+
+  @media (max-width: 860px){
+    .services-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- FOUNDERS ---------- */
+  .founders{
+    display:flex; align-items:center; justify-content:center; gap: 0;
+    padding: 20px 0 12px;
+  }
+  .founder{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    width: 220px;
+  }
+  .founder-node{
+    width:64px; height:64px; border-radius:50%;
+    background: var(--surface-hi);
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:600; font-size: 20px;
+    color: var(--teal);
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .founder-node::after{
+    content:""; position:absolute; inset:-6px; border-radius:50%;
+    border: 1px dashed var(--line);
+  }
+  .founder h3{ font-size: 15px; margin-bottom: 6px; }
+  .founder p{ font-size: 13px; color: var(--text-secondary); }
+  .founder-role{ font-family: var(--font-mono); font-size:11px; color: var(--teal); margin-bottom:8px; letter-spacing:0.05em; text-transform:uppercase; }
+
+  .wire{
+    flex: 1; max-width: 140px; height: 1px;
+    background: repeating-linear-gradient(90deg, var(--teal) 0 6px, transparent 6px 12px);
+    margin: 0 8px 74px;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 640px){
+    .founders{ flex-direction:column; gap: 24px; }
+    .wire{ width:1px; height:40px; margin: 0; background: repeating-linear-gradient(180deg, var(--teal) 0 6px, transparent 6px 12px); }
+  }
+
+  /* ---------- PROCESS ---------- */
+  .process-list{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    counter-reset: step;
+  }
+  .step{ position:relative; padding-top: 20px; border-top: 1px solid var(--line); }
+  .step-num{
+    font-family: var(--font-mono); font-size: 12px; color: var(--teal);
+    margin-bottom: 14px; display:block;
+  }
+  .step h3{ font-size: 16px; margin-bottom: 8px; }
+  .step p{ font-size: 13.5px; color: var(--text-secondary); }
+
+  @media (max-width: 860px){
+    .process-list{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px){
+    .process-list{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- PRICING ---------- */
+  .pricing-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .price-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 30px 26px;
+    display:flex; flex-direction:column;
+  }
+  .price-tier{ font-family: var(--font-mono); font-size:11px; color: var(--text-tertiary); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px; }
+  .price-card h3{ font-size: 18px; margin-bottom: 10px; }
+  .price-value{ font-family: var(--font-display); font-size: 30px; color: var(--teal); margin-bottom: 18px; }
+  .price-value span{ font-size: 14px; color: var(--text-tertiary); font-family: var(--font-body); }
+  .price-list{ list-style:none; font-size: 13.5px; color: var(--text-secondary); display:flex; flex-direction:column; gap:10px; margin-bottom: 24px; flex:1; }
+  .price-list li{ padding-left: 16px; position: relative; }
+  .price-list li::before{ content:"—"; position:absolute; left:0; color: var(--text-tertiary); }
+
+  @media (max-width: 860px){
+    .pricing-grid{ grid-template-columns: 1fr; }
+  }
+
+  .support-note{
+    margin-top: 28px; padding: 18px 22px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg-alt);
+    font-size: 13.5px; color: var(--text-secondary);
+    display:flex; gap: 12px; align-items:center;
+  }
+  .support-note b{ color: var(--text-primary); }
+
+  /* ---------- CTA ---------- */
+  .cta{
+    text-align:center;
+    padding: 100px 0;
+  }
+  .cta h2{ font-size: 38px; max-width: 640px; margin: 0 auto 18px; }
+  .cta p{ color: var(--text-secondary); margin-bottom: 34px; }
+  .cta .btn{ padding: 15px 28px; font-size: 15px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ border-top: 1px solid var(--line); padding: 32px 0; }
+  .footer-inner{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap: 16px; }
+  .footer-brand{ display:flex; align-items:center; gap:10px; }
+  .footer-links{ display:flex; gap: 22px; font-size: 13px; color: var(--text-secondary); }
+  .footer-links a:hover{ color: var(--teal); }
+  .footer-copy{ font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); }
+
+  @media (max-width: 640px){
+    .footer-inner{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-badge">AE</div>
+      <div>
+        <div class="brand-name">AE Botworks</div>
+        <div class="brand-tag">TELEGRAM BOTS</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#services">Услуги</a>
+      <a href="#process">Процесс</a>
+      <a href="#pricing">Цены</a>
+      <a href="#contact">Контакты</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="https://t.me/AEworks_bot" target="_blank" rel="noopener">Написать в Telegram</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <div class="eyebrow">Мастерская Telegram-ботов</div>
+    <h1>Боты по чертежам<br>вашего <em>бизнеса</em></h1>
+    <p>Артём и Егор — два разработчика, которые собирают Telegram-ботов от первого сообщения до продакшена. Без конструкторов и шаблонных решений.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="https://t.me/AEworks_bot" target="_blank" rel="noopener">Написать в Telegram</a>
+      <a class="btn btn-ghost" href="#pricing">Смотреть цены</a>
+    </div>
+    <div class="founders-line">
+      <div class="founders-dots"><span>А</span><span>Е</span></div>
+      <span>Команда из двух человек — на связи всегда кто-то из нас</span>
+    </div>
+  </div>
+
+  <div class="phone" role="img" aria-label="Пример диалога с ботом AE Botworks в Telegram">
+    <div class="phone-head">
+      <div class="phone-avatar">AE</div>
+      <div>
+        <div class="phone-title">AE Botworks</div>
+        <div class="phone-status">бот · онлайн</div>
+      </div>
+    </div>
+    <div class="phone-body">
+      <div class="msg-row">
+        <div class="mini-avatar"></div>
+        <div class="bubble">👋 Привет! Это <b>AE Botworks</b> — мы делаем Telegram-ботов любой сложности под ключ. Выбери, что интересно 👇</div>
+      </div>
+      <div class="qr-grid">
+        <div class="qr-btn">🤖 О нас</div>
+        <div class="qr-btn">💰 Цены</div>
+        <div class="qr-btn">📂 Портфолио</div>
+        <div class="qr-btn">📝 Как заказать</div>
+        <div class="qr-btn">📞 Контакты</div>
+        <div class="qr-btn">🚀 Оставить заявку</div>
+      </div>
+      <div class="typing-row">
+        <div class="mini-avatar"></div>
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Что собираем</div>
+      <h2>Модули, из которых складывается бот</h2>
+      <p>Каждый бот — набор реальных задач, а не абстрактный «искусственный интеллект». Берём то, что нужно именно вам.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">FAQ</div>
+        <h3>Бот-визитка</h3>
+        <p>Отвечает на частые вопросы клиентов и передаёт живому человеку то, что сам не решит.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">→□</div>
+        <h3>Запись и заказы</h3>
+        <p>Клиент бронирует слот или оформляет заказ прямо в чате — без звонков и таблиц вручную.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">₽</div>
+        <h3>Приём оплаты</h3>
+        <p>ЮKassa, CryptoBot, Telegram Stars — деньги приходят сразу в бота, без сторонних форм.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⇄</div>
+        <h3>Интеграции</h3>
+        <p>CRM, Google Sheets, Notion — бот пишет данные туда, где вы их уже привыкли смотреть.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">↻</div>
+        <h3>Рассылки и уведомления</h3>
+        <p>Напоминания клиентам, массовые рассылки по базе, оповещения о статусе заказа.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⚙</div>
+        <h3>Поддержка</h3>
+        <p>Правим и дорабатываем бота после запуска — не бросаем проект в проде.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:56px;">
+      <div class="eyebrow">Кто делает</div>
+      <h2>Два человека, один цех</h2>
+      <p>Никакого отдела продаж между вами и разработчиком — с вами говорит тот, кто пишет код.</p>
+    </div>
+    <div class="founders">
+      <div class="founder">
+        <div class="founder-node">А</div>
+        <div class="founder-role">Разработка</div>
+        <h3>Артём</h3>
+        <p>Архитектура ботов, интеграции с оплатой и базами данных.</p>
+      </div>
+      <div class="wire"></div>
+      <div class="founder">
+        <div class="founder-node">Е</div>
+        <div class="founder-role">Разработка</div>
+        <h3>Егор</h3>
+        <p>Сценарии диалогов, интеграции, поддержка после запуска.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Как это устроено</div>
+      <h2>От заявки до рабочего бота</h2>
+    </div>
+    <div class="process-list">
+      <div class="step">
+        <span class="step-num">01 / ЗАЯВКА</span>
+        <h3>Пишете задачу</h3>
+        <p>В боте или напрямую в Telegram — коротко, своими словами, без ТЗ.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02 / БРИФ</span>
+        <h3>Уточняем детали</h3>
+        <p>Созваниваемся или переписываемся, считаем сроки и стоимость.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03 / СБОРКА</span>
+        <h3>Разрабатываем</h3>
+        <p>Показываем прогресс по ходу работы, а не только готовый результат.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04 / ЗАПУСК</span>
+        <h3>Выводим в прод</h3>
+        <p>Бот работает у вас, мы остаёмся на связи для правок и поддержки.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Стоимость</div>
+      <h2>Три уровня сложности</h2>
+      <p>Точную цифру считаем после брифа — здесь ориентир, от чего отталкиваться.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Уровень 01</div>
+        <h3>Простой бот</h3>
+        <div class="price-value">от 2 000 ₽</div>
+        <ul class="price-list">
+          <li>FAQ-бот, бот-визитка</li>
+          <li>Запись на услуги</li>
+          <li>Меню и инлайн-навигация</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Уровень 02</div>
+        <h3>С оплатой и базой</h3>
+        <div class="price-value">от 7 000 ₽</div>
+        <ul class="price-list">
+          <li>Приём платежей</li>
+          <li>База данных заявок</li>
+          <li>Уведомления и рассылки</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Уровень 03</div>
+        <h3>Комплексная система</h3>
+        <div class="price-value">от 18 000 ₽</div>
+        <ul class="price-list">
+          <li>Интеграции с CRM / Sheets</li>
+          <li>Сложные сценарии и роли</li>
+          <li>Множественные права доступа</li>
+        </ul>
+      </div>
+    </div>
+    <div class="support-note">
+      <span>⚙</span>
+      <span><b>Поддержка после запуска</b> — почасовая оплата или ежемесячный абонемент, без привязки к уровню бота.</span>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="wrap">
+    <h2 style="margin-left:auto;margin-right:auto;">Готовы обсудить своего бота?</h2>
+    <p>Опишите задачу в паре сообщений — ответим в течение дня.</p>
+    <a class="btn btn-primary" href="https://t.me/AEworks_bot" target="_blank" rel="noopener">Написать в Telegram</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <div class="brand-badge">AE</div>
+      <span class="footer-copy">© 2026 AE Botworks</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://t.me/AEworks_bot" target="_blank" rel="noopener">Telegram</a>
+      <a href="#services">Услуги</a>
+      <a href="#pricing">Цены</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
